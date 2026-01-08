@@ -1,11 +1,4 @@
-# NutriStack Analyzer (local-first)
-
-## Run it
-
-- **Quickest:** unzip, then double-click `index.html`.
-- **Recommended (local server):**
-  - If you have Python: `python -m http.server 8000` then open `http://localhost:8000/`.
-  - If you have Node: `npx serve`.
+# NutriStack Analyzer (local)
 
 ## Notes
 

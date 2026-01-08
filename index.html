@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>NutriStack Analyzer</title>
+  <script>
+    // Make asset URLs work on GitHub Pages project sites (/<repo>/), even if the URL lacks a trailing slash.
+    (function(){
+      const parts = location.pathname.split('/').filter(Boolean);
+      const base = parts.length ? `/${parts[0]}/` : '/';
+      const b = document.createElement('base');
+      b.href = base;
+      document.head.appendChild(b);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand__title">NutriStack Analyzer</div>
+    <div class="brand__sub">Local-first • Educational • Customizable</div>
+  </div>
+
+  <nav class="nav" id="tabNav" aria-label="Primary">
+    <button class="tabbtn" data-tab="overview">Overview</button>
+    <button class="tabbtn" data-tab="profile">Profile</button>
+    <button class="tabbtn" data-tab="stack">Stack</button>
+    <button class="tabbtn" data-tab="visuals">Visuals</button>
+    <button class="tabbtn" data-tab="calcs">Calculators</button>
+    <button class="tabbtn" data-tab="library">Library</button>
+    <button class="tabbtn" data-tab="importexport">Import/Export</button>
+    <button class="tabbtn" data-tab="settings">Settings</button>
+  </nav>
+
+  <div class="actions">
+    <button class="btn" id="btnImportText">Import Text</button>
+    <button class="btn" id="btnExportJson">Export JSON</button>
+    <button class="btn" id="btnSave">Save</button>
+    <button class="btn btn--ghost" id="btnReset">New</button>
+    <button class="btn btn--ghost" id="btnHelp">Help</button>
+    <button class="btn btn--ghost" id="btnAbout">About</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="statusRow">
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="pillbar" aria-label="Status indicators">
+      <button class="pill pill--issues" id="btnIssues" type="button" title="What to fix next">Guidance: 0</button>
+      <div class="pill good" id="pillDirty" title="Autosave status">Saved</div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section class="tab" id="tab-overview">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Key Metrics <button class="iconbtn" data-help="overview.kpis" aria-label="Help: Key Metrics" type="button">ⓘ</button></h2>
+        <div class="kpis" id="kpis"></div>
+      </div>
+
+      <div class="card">
+        <h2>Quick Notes <button class="iconbtn" data-help="overview.notes" aria-label="Help: Quick Notes" type="button">ⓘ</button></h2>
+        <textarea class="field" id="notes" placeholder="Notes about your stack, goals, symptoms, etc…" rows="10"></textarea>
+        <div class="hint">Local-only autosave. Export JSON to move between devices.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Next steps (optional) <button class="iconbtn" data-help="overview.next" aria-label="Help: Next steps" type="button">ⓘ</button></h2>
+      <div class="checks" id="setupChecklist"></div>
+      <div class="hint">You can track amounts with zero profile data. Profile + references just unlock smarter targets and calculators.</div>
+    </div>
+
+    <div class="card">
+      <h2>Alerts <button class="iconbtn" data-help="overview.alerts" aria-label="Help: Alerts" type="button">ⓘ</button></h2>
+      <div class="checks" id="alerts"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="tab" id="tab-profile">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Person <button class="iconbtn" data-help="profile.person" aria-label="Help: Person" type="button">ⓘ</button></h2>
+        <div class="form">
+          <div class="row">
+            <label class="label">Sex
+              <select class="field" id="sex">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </label>
+            <label class="label">Age
+              <input class="field" id="age" type="number" min="0" step="1" placeholder="e.g., 28"/>
+            </label>
+          </div>
+          <div class="row">
+            <label class="label">Weight (kg)
+              <input class="field" id="weightKg" type="number" min="0" step="0.1" placeholder="e.g., 80"/>
+            </label>
+            <label class="label">Height (cm)
+              <input class="field" id="heightCm" type="number" min="0" step="0.1" placeholder="e.g., 180"/>
+            </label>
+          </div>
+
+          <div class="row">
+            <label class="label">Athlete/Work Context
+              <select class="field" id="context">
+                <option value="general">General / Health-first</option>
+                <option value="endurance">Endurance block</option>
+                <option value="strength">Strength / Power block</option>
+                <option value="cutting">Energy deficit / Cutting</option>
+                <option value="heat">Heat / High sweat loss</option>
+                <option value="cognitive">High cognitive load</option>
+                <option value="illness">Illness / Recovery</option>
+              </select>
+            </label>
+            <label class="label">Caffeine Habit
+              <select class="field" id="caffeineHabit">
+                <option value="low">Low (0–1 serving/day)</option>
+                <option value="med">Medium (1–3 servings/day)</option>
+                <option value="high">High (3+ servings/day)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label class="checkline"><input type="checkbox" id="smoker"/> Smoker (affects some targets)</label>
+            <label class="checkline"><input type="checkbox" id="pregnant"/> Pregnant</label>
+            <label class="checkline"><input type="checkbox" id="lactating"/> Lactating</label>
+          </div>
+
+          <div class="hint">This is educational software — not medical advice. If you have conditions/medications, consult a clinician before changing supplements.</div>
+          <div class="hint"><b>Seeing “—” for targets?</b> Your Profile selects the right target once a <b>Reference Pack</b> (or a custom override) is loaded. Open <b>Settings → Reference Pack</b> or set a per-item override from its ⓘ panel.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Daily Goals <button class="iconbtn" data-help="profile.goals" aria-label="Help: Daily Goals" type="button">ⓘ</button></h2>
+        <div class="form">
+          <label class="label">Protein goal (g/day)
+            <input class="field" id="goalProteinG" type="number" min="0" step="1" placeholder="Optional"/>
+          </label>
+          <label class="label">Calories goal (kcal/day)
+            <input class="field" id="goalCalories" type="number" min="0" step="10" placeholder="Optional"/>
+          </label>
+          <label class="label">Water goal (L/day)
+            <input class="field" id="goalWaterL" type="number" min="0" step="0.1" placeholder="Optional"/>
+          </label>
+          <div class="hint">Goals are for tracking. Targets/ULs for micronutrients come from the Library reference data.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section class="tab" id="tab-stack">
+    <div class="card">
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">Your Stack <button class="iconbtn" data-help="stack.table" aria-label="Help: Your Stack" type="button">ⓘ</button></h2>
+        <div class="row" style="gap:8px;">
+          <button class="btn btn--small btn--ghost" id="btnLogToday" type="button">Log Today</button>
+          <button class="btn btn--small" id="btnAddFromLibrary" type="button">Add from Library</button>
+          <button class="btn btn--small btn--ghost" id="btnClearStack" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="inputsToolbar" aria-label="Stack tools">
+        <div class="searchGroup">
+          <input class="field field--sm" id="stackSearch" placeholder="Search your stack…"/>
+        </div>
+        <div class="searchGroup">
+          <select class="field field--sm" id="stackFilterCategory" aria-label="Filter category">
+            <option value="all">All categories</option>
+            <option value="vitamin">Vitamins</option>
+            <option value="mineral">Minerals</option>
+            <option value="ergogenic">Ergogenics</option>
+            <option value="nootropic">Nootropics</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tablewrap">
+        <table id="stackTable">
+          <thead>
+            <tr>
+              <th style="text-align:left;">Item</th>
+              <th>Food</th>
+              <th>Supp</th>
+              <th>Total</th>
+              <th>Target</th>
+              <th>%</th>
+              <th>UL</th>
+              <th>%UL</th>
+              <th>Status</th>
+              <th style="text-align:left;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="stackTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="hint">Targets vary by age/sex and are educational defaults. ULs apply when defined. For many supplements/nootropics there is no UL.</div>
+    </div>
+  </section>
+
+  <!-- VISUALS -->
+  <section class="tab" id="tab-visuals">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Adequacy Snapshot <button class="iconbtn" data-help="visuals.adequacy" aria-label="Help: Adequacy Snapshot" type="button">ⓘ</button></h2>
+        <canvas id="chartAdequacy" width="600" height="360" aria-label="Adequacy chart"></canvas>
+        <div class="hint">Shows % of target for items in your stack (food + supplement combined).</div>
+      </div>
+
+      <div class="card">
+        <h2>Selected Item <button class="iconbtn" data-help="visuals.selected" aria-label="Help: Selected Item" type="button">ⓘ</button></h2>
+        <div class="row">
+          <label class="label" style="flex:1;">Pick item
+            <select class="field" id="selectedItem"></select>
+          </label>
+        </div>
+        <div class="subhead">Reference Range Bar</div>
+        <canvas id="rangeBar" width="600" height="120" aria-label="Reference range bar"></canvas>
+
+        <div class="subhead">History (logged totals)</div>
+        <canvas id="historyChart" width="600" height="200" aria-label="History chart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Food vs Supplement Split <button class="iconbtn" data-help="visuals.split" aria-label="Help: Food vs Supplement Split" type="button">ⓘ</button></h2>
+      <canvas id="splitChart" width="1000" height="260" aria-label="Food vs supplement split"></canvas>
+      <div class="hint">Medical professionals often want to see diet vs supplemental contribution separately.</div>
+    </div>
+  </section>
+
+  <!-- CALCULATORS -->
+  <section class="tab" id="tab-calcs">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Performance Calculators <button class="iconbtn" data-help="calcs.performance" aria-label="Help: Performance Calculators" type="button">ⓘ</button></h2>
+
+        <div class="subhead">Caffeine (mg/kg)</div>
+        <div class="row">
+          <label class="label">Dose (mg/kg) <input class="field" id="cafMgKg" type="number" step="0.1" value="3"/></label>
+          <label class="label">Body mass (kg) <input class="field" id="cafKg" type="number" step="0.1" placeholder="Uses Profile weight if blank"/></label>
+        </div>
+        <div class="hint" id="cafOut">—</div>
+
+        <div class="subhead">Creatine</div>
+        <div class="row">
+          <label class="label">Loading (g/kg/day) <input class="field" id="creLoad" type="number" step="0.01" value="0.3"/></label>
+          <label class="label">Days <input class="field" id="creDays" type="number" step="1" value="5"/></label>
+          <label class="label">Maintenance (g/day) <input class="field" id="creMaint" type="number" step="0.1" value="5"/></label>
+        </div>
+        <div class="hint" id="creOut">—</div>
+
+        <div class="subhead">Carbs during endurance (g/hour)</div>
+        <div class="row">
+          <label class="label">g/hour <input class="field" id="carbGph" type="number" step="1" value="60"/></label>
+          <label class="label">Duration (hours) <input class="field" id="carbHours" type="number" step="0.1" value="2"/></label>
+        </div>
+        <div class="hint" id="carbOut">—</div>
+      </div>
+
+      <div class="card">
+        <h2>Clinician-Friendly Metrics <button class="iconbtn" data-help="calcs.clinician" aria-label="Help: Clinician metrics" type="button">ⓘ</button></h2>
+        <div class="subhead">BMI</div>
+        <div class="hint" id="bmiOut">—</div>
+
+        <div class="subhead">Estimated daily protein range</div>
+        <div class="row">
+          <label class="label">g/kg low <input class="field" id="protLow" type="number" step="0.1" value="1.4"/></label>
+          <label class="label">g/kg high <input class="field" id="protHigh" type="number" step="0.1" value="2.0"/></label>
+        </div>
+        <div class="hint" id="protOut">—</div>
+
+        <div class="subhead">Hydration estimate (simple)</div>
+        <div class="row">
+          <label class="label">Sweat rate (L/hour) <input class="field" id="sweatRate" type="number" step="0.1" value="1.0"/></label>
+          <label class="label">Hours <input class="field" id="sweatHours" type="number" step="0.1" value="2"/></label>
+        </div>
+        <div class="hint" id="hydroOut">—</div>
+
+        <div class="hint">These are educational approximations, not diagnostic tools.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="tab" id="tab-library">
+    <div class="card">
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">Library <button class="iconbtn" data-help="library.main" aria-label="Help: Library" type="button">ⓘ</button></h2>
+        <div class="row" style="gap:8px;">
+          <button class="btn btn--small" id="btnNewCustom" type="button">New custom item</button>
+          <button class="btn btn--small btn--ghost" id="btnEditRefs" type="button">Reference pack</button>
+        </div>
+      </div>
+
+      <div class="inputsToolbar">
+        <div class="searchGroup">
+          <input class="field field--sm" id="libSearch" placeholder="Search (name / alias)…"/>
+        </div>
+        <div class="searchGroup">
+          <select class="field field--sm" id="libType">
+            <option value="all">All types</option>
+            <option value="compound" selected>Ingredients</option>
+            <option value="bundle">Templates</option>
+          </select>
+        </div>
+        <div class="searchGroup">
+          <select class="field field--sm" id="libCategory">
+            <option value="all">All categories</option>
+            <option value="vitamin">Vitamins</option>
+            <option value="mineral">Minerals</option>
+            <option value="ergogenic">Ergogenics</option>
+            <option value="nootropic">Nootropics</option>
+            <option value="bundle">Templates</option>
+          </select>
+        </div>
+        <div class="searchGroup">
+          <select class="field field--sm" id="libGroup">
+            <option value="all">All groups</option>
+          </select>
+        </div>
+        <div class="searchGroup searchGroup--inline">
+          <label class="checkbox"><input type="checkbox" id="libShowRestricted"> Show restricted</label>
+          <label class="checkbox"><input type="checkbox" id="libShowNiche"> Show niche</label>
+        </div>
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:left;">Item</th>
+              <th style="text-align:left;">Category</th><th style="text-align:left;">Group</th>
+              <th style="text-align:left;">Unit</th><th style="text-align:left;">Evidence</th>
+              <th>Target</th>
+              <th>UL</th>
+              <th style="text-align:left;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="libTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPORT/EXPORT -->
+  <section class="tab" id="tab-importexport">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Import quick text <button class="iconbtn" data-help="import.text" aria-label="Help: Import text" type="button">ⓘ</button></h2>
+        <textarea class="field" id="importText" rows="10" placeholder="Example:
+vitamin c: 200mg
+calcium: 600mg
+beta alanine: 3.2g
+weight: 82kg
+smoker: no"></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn" id="btnApplyImport">Apply</button>
+          <button class="btn btn--ghost" id="btnClearImport">Clear</button>
+        </div>
+        <div class="hint">Importer recognizes library aliases and supports mg/g/mcg/IU units for known items.</div>
+      </div>
+
+      <div class="card">
+        <h2>JSON (data) <button class="iconbtn" data-help="import.json" aria-label="Help: JSON" type="button">ⓘ</button></h2>
+        <textarea class="field" id="jsonBox" rows="10" placeholder="Export shows here. You can paste JSON here and click Load."></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn" id="btnLoadJson">Load JSON</button>
+          <button class="btn btn--ghost" id="btnCopyJson">Copy</button>
+        </div>
+        <div class="hint">Local-first: JSON contains your profile, stack, history, and any custom items.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="tab" id="tab-settings">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Display <button class="iconbtn" data-help="settings.display" aria-label="Help: Display" type="button">ⓘ</button></h2>
+        <div class="form">
+          <label class="label">Adequacy thresholds
+            <select class="field" id="adequacyMode">
+              <option value="strict">Strict (>= 100% target = good)</option>
+              <option value="practical" selected>Practical (>= 80% target = ok)</option>
+            </select>
+          </label>
+          <label class="label">Show units in table
+            <select class="field" id="showUnits">
+              <option value="yes" selected>Yes</option>
+              <option value="no">No</option>
+            </select>
+          </label>
+          <label class="label">Guidance default
+            <select class="field" id="guidanceMode">
+              <option value="performance" selected>Performance-first (protocols + coaching)</option>
+              <option value="safety">Safety-first (conservative + intake basics)</option>
+            </select>
+          </label>
+          <label class="label" style="margin-top:6px;">
+            <input type="checkbox" id="athleteMode" style="margin-right:8px; transform:translateY(1px);"/>
+            Athlete mode (hide restricted items by default + show supplement risk notes)
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Data <button class="iconbtn" data-help="settings.data" aria-label="Help: Data" type="button">ⓘ</button></h2>
+        <div class="form">
+          <button class="btn btn--danger" id="btnClearAll">Clear ALL local data</button>
+          <div class="hint">This wipes everything stored in your browser for this app.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- HELP MODAL -->
+<div class="modal" id="helpModal" aria-hidden="true">
+  <div class="modal__backdrop" data-close="helpModal"></div>
+  <div class="modal__panel">
+    <div class="modal__header">
+      <div class="modal__title" id="helpTitle">Help</div>
+      <button class="iconbtn" data-close="helpModal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal__body" id="helpBody"></div>
+  </div>
+</div>
+
+<!-- ABOUT MODAL -->
+<div class="modal" id="aboutModal" aria-hidden="true">
+  <div class="modal__backdrop" data-close="aboutModal"></div>
+  <div class="modal__panel">
+    <div class="modal__header">
+      <div class="modal__title">About</div>
+      <button class="iconbtn" data-close="aboutModal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal__body" id="aboutBody"></div>
+  </div>
+</div>
+
+<!-- NEW CUSTOM ITEM MODAL -->
+<div class="modal" id="customModal" aria-hidden="true">
+  <div class="modal__backdrop" data-close="customModal"></div>
+  <div class="modal__panel">
+    <div class="modal__header">
+      <div class="modal__title">New custom item</div>
+      <button class="iconbtn" data-close="customModal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal__body">
+      <div class="form">
+        <div class="row">
+          <label class="label">Name <input class="field" id="custName" placeholder="e.g., Magnesium glycinate"/></label>
+          <label class="label">Category
+            <select class="field" id="custCategory">
+              <option value="vitamin">Vitamin</option>
+              <option value="mineral">Mineral</option>
+              <option value="ergogenic">Ergogenic</option>
+              <option value="nootropic">Nootropic</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="label">Unit <input class="field" id="custUnit" placeholder="mg"/></label>
+          <label class="label">Aliases (comma-separated) <input class="field" id="custAliases" placeholder="mag, magnesium"/></label>
+        </div>
+        <div class="row">
+          <label class="label">Target (optional) <input class="field" id="custTarget" type="number" step="0.01"/></label>
+          <label class="label">UL (optional) <input class="field" id="custUl" type="number" step="0.01"/></label>
+        </div>
+        <label class="label">Notes / source (optional)
+          <textarea class="field" id="custNotes" rows="4" placeholder="Where you got the value / what it means"></textarea>
+        </label>
+        <div class="row" style="justify-content:flex-end;">
+          <button class="btn btn--ghost" data-close="customModal" type="button">Cancel</button>
+          <button class="btn" id="btnCreateCustom" type="button">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REFERENCE PACK MODAL -->
+<div class="modal" id="refsModal" aria-hidden="true">
+  <div class="modal__backdrop" data-close="refsModal"></div>
+  <div class="modal__panel">
+    <div class="modal__header">
+      <div class="modal__title">Reference pack (JSON)</div>
+      <button class="iconbtn" data-close="refsModal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal__body">
+      <div class="hint">
+        Paste a <b>JSON array</b> of overrides. Two formats are accepted:
+        <ul>
+          <li><b>Convenience</b>: <code>[{"id":"vitamin_c","targetMale":90,"targetFemale":75,"ul":2000}]</code></li>
+          <li><b>Explicit</b>: <code>[{"id":"vitamin_c","ref":{"targetMale":90,"targetFemale":75,"ul":2000}}]</code></li>
+        </ul>
+        Use this to add/update targets/ULs without creating new files.
+      </div>
+      <textarea class="field" id="refsBox" rows="10" placeholder='[{"id":"vitamin_c","targetMale":90,"targetFemale":75,"ul":2000}]'></textarea>
+      <div class="row" style="margin-top:10px; justify-content:flex-end;">
+        <button class="btn btn--ghost" data-close="refsModal" type="button">Cancel</button>
+        <button class="btn" id="btnApplyRefs" type="button">Apply pack</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
